@@ -30,7 +30,7 @@
 
 ## 冷记忆检索入口
 
-冷记忆默认启用：历史全文与摘要保存在当前工作空间 `.agents/history/memory.db`（库按 `.agents/docs/cold-memory-schema.sql` 初始化）。宿主或接口不可用时说明限制，不询问用户、不降级。
+冷记忆默认启用：历史全文与摘要保存在当前工作空间 `.agents/memeory/history/memeory.db`（路径拼写以用户原文为准；不做 git 管理，不参与 15 天清理；库按 `.agents/docs/cold-memory-schema.sql` 初始化）。宿主或接口不可用时说明限制，不询问用户、不降级。
 
 - `search_summary(关键词)` — 先搜摘要
 - `search_history(关键词)` — 摘要不够再搜原始历史

@@ -47,7 +47,7 @@
 | 产物 | 路径 |
 |---|---|
 | 技能本体 | `.agents/skills/<名称>/` |
-| 它要的账号／令牌 | `.agents/.env`（脱敏，**不进 git**） |
-| 评审清单、测试用例、报告等过程产物 | `<skill-name>-workspace/` |
+| 它要的账号／令牌 | `.agents/runtime/.env`（脱敏，**不进 git**） |
+| 评审清单、测试用例、报告等过程产物 | `.agents/out/YYYYMMDD/<skill-name>-workspace/`（**不进 git**，参与 15 天清理） |
 
 技能不进 `MEMORY.md` 索引——需要时列 `.agents/skills/` 目录即可。

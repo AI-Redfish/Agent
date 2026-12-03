@@ -1,0 +1,9 @@
+# ===== 非托管产物与环境信息（不进 git；out 参与 15 天清理）=====
+.agents/out/
+.agents/runtime/
+.agents/memory/
+.agents/memeory/
+
+# ===== Skill 本体不进 git，仅来源登记进 git =====
+.agents/skills/*
+!.agents/skills/skill-sources.json
