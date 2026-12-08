@@ -21,6 +21,7 @@
 | AI 评估与测试产物 | `.agents/out/YYYYMMDD/<skill-name>-workspace/`（不做 git 管理，参与 15 天清理） |
 | 评估沙箱 | `.agents/out/YYYYMMDD/` 下（不做 git 管理，参与 15 天清理）；不允许退回系统 TEMP 兜底 |
 | 临时脚本与临时内容 | `.agents/out/YYYYMMDD/` 下（不做 git 管理，参与 15 天清理）；不设固定永久后台脚本目录 |
+| 脚本运行输出（无 skill 或特定要求的普通脚本） | `.agents/out/YYYYMMDD/<脚本名或功能名>/`（不做 git 管理，参与 15 天清理）；`.agents/scripts/` 不接收运行输出 |
 | 键值环境配置 | `<运行时工作空间>/.agents/runtime/.env`（不做 git 管理，不参与 15 天清理） |
 | 浏览器登录态 | `<运行时工作空间>/.agents/runtime/profiles/<skill-name>/chrome`（不做 git 管理，不参与 15 天清理） |
 | 结构化配置 | `<运行时工作空间>/.agents/runtime/.config/<skill-name>/config.json`（不做 git 管理，不参与 15 天清理） |
