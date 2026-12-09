@@ -29,14 +29,14 @@
 | 脚本 / SQL / 代码片段（可复用沉淀） | `.agents/scripts/` |
 | CLI | `.agents/tools/cli/` |
 | MCP / 工具接口 | `.agents/tools/mcp/` |
-| 知识文档 / 索引 | `.agents/memory/` 下的全新主题文件（整个 `.agents/memory/` 不做 git 管理） |
+| 知识文档 / 索引 | `.agents/memory/` 下的全新主题文件（整个 `.agents/memory/` 被 git 管理） |
 | 项目规则 / 代码规范 | `.agents/rules/` |
 | 模板 / 示例 / 检查清单 | `.agents/templates/` |
 | 自动化流程 / 工具配置 | `.agents/workflows/` |
 | 上下文交接包 | `.agents/out/YYYYMMDD/` 下的全新交接文件（不做 git 管理，参与 15 天清理） |
 | 审查 / 整理 / 验证日志及必要过程产物 | `.agents/out/YYYYMMDD/<来源名>/`（不做 git 管理，参与 15 天清理） |
-| 冷记忆历史 / 摘要 / 检索记录 | `.agents/memeory/history/memeory.db`（路径拼写以用户原文为准；不做 git 管理，不参与 15 天清理），仅在宿主提供能力且用户授权时启用 |
-| 轮次台账 | `.agents/memeory/hitory/turn-ledger/<起时间>.md`，每会话一个文件，Markdown 表格（路径拼写以用户原文为准；不做 git 管理，不参与 15 天清理） |
+| 冷记忆历史 / 摘要 / 检索记录 | `.agents/memeory/history/memeory.db`（路径拼写以用户原文为准；被 git 管理，不参与 15 天清理），仅在宿主提供能力且用户授权时启用 |
+| 轮次台账 | `.agents/memeory/hitory/turn-ledger/<起时间>.md`，每会话一个文件，Markdown 表格（路径拼写以用户原文为准；被 git 管理，不参与 15 天清理） |
 
 同类主题不重复写入多份资产。默认目录只决定输出位置，不授权创建无用文件或改写既有文件；持久化写入仍须用户授权。
 
