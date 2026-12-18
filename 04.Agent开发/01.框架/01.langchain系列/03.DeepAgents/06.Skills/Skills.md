@@ -136,7 +136,7 @@ result = agent.invoke(
 
 * 适合生产环境中多用户、多线程共享 Skills 的场景
 
-## 多源 Skills 与优先级
+# 多源 Skills 与优先级
 
 你可以从多个目录加载 Skills。当同名 Skill 出现在多个源中时，**列表中后面的覆盖前面的**（last wins）：
 
@@ -166,7 +166,7 @@ agent = create_deep_agent(
 | 团队级 | `/skills/team/`    | 团队工作流、Code Review 标准 |
 | 项目级 | `/skills/project/` | 项目特定的部署流程、测试策略       |
 
-## 运行时动态加载
+# 运行时动态加载
 
 `skills` 参数是一个普通的 Python 列表，这意味着你可以在运行时动态构造它。典型场景：根据用户角色、租户或请求类型加载不同的 Skill 集合。
 
