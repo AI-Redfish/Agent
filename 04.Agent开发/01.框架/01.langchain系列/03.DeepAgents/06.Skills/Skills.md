@@ -1,6 +1,4 @@
-# Skills
-
-工具（Tools）是原子操作——搜索一次、读一个文件、调一次 API。但有些能力需要的不是一次操作，而是**多步骤工作流 + 领域知识 + 模板资源**的组合。比如"按照团队规范做代码审查"、"查阅 LangGraph 最新文档并据此回答"、"生成符合公司格式的技术报告"——这些需要的不是一个工具，而是一整套流程指导。这就是 Skills 要解决的问题。
+<br />
 
 # Skills 是什么？
 
@@ -8,12 +6,12 @@
 
 截至 2026 年，**30+ 个主流 AI 开发工具**已采用 Agent Skills 规范：
 
-| 类别 | 代表产品 |
-|---|---|
+| 类别       | 代表产品                                               |
+| -------- | -------------------------------------------------- |
 | 编程 Agent | Claude Code、OpenAI Codex、Gemini CLI、Cursor、VS Code |
-| Agent 框架 | Deep Agents、Goose、Roo Code、Amp、Letta |
-| 企业平台 | GitHub、Databricks、Snowflake、Spring AI |
-| 专业工具 | JetBrains Junie、Mistral Vibe、Laravel Boost、Qodo |
+| Agent 框架 | Deep Agents、Goose、Roo Code、Amp、Letta               |
+| 企业平台     | GitHub、Databricks、Snowflake、Spring AI              |
+| 专业工具     | JetBrains Junie、Mistral Vibe、Laravel Boost、Qodo    |
 
 这意味着：编写一个 Skill，可以在所有兼容产品中使用。团队积累的领域知识不再锁定在某个工具里。
 
@@ -37,12 +35,12 @@ skills/
         └── schema.json
 ```
 
-| 目录 | 用途 | 加载时机 |
-|---|---|---|
-| `SKILL.md` | 元数据 + 核心指令 | 元数据启动时进入提示词；正文由 Agent 按需读取 |
-| `scripts/` | 可执行脚本（Python、Bash、JS 等） | Agent 按指令需要时执行 |
-| `references/` | 详细参考文档（API 模式、风格指南等） | Agent 需要深入信息时按需读取 |
-| `assets/` | 模板、数据文件、schema 等静态资源 | Agent 需要时按需读取 |
+| 目录            | 用途                      | 加载时机                       |
+| ------------- | ----------------------- | -------------------------- |
+| `SKILL.md`    | 元数据 + 核心指令              | 元数据启动时进入提示词；正文由 Agent 按需读取 |
+| `scripts/`    | 可执行脚本（Python、Bash、JS 等） | Agent 按指令需要时执行             |
+| `references/` | 详细参考文档（API 模式、风格指南等）    | Agent 需要深入信息时按需读取          |
+| `assets/`     | 模板、数据文件、schema 等静态资源    | Agent 需要时按需读取              |
 
 # SKILL.md 的结构
 
@@ -52,14 +50,14 @@ skills/
 
 Frontmatter 定义了 Skill 的身份和约束条件。规范定义的字段如下：
 
-| 字段 | 必填 | 说明 |
-|---|---|---|
-| `name` | Yes | 小写字母、数字、连字符组成，1-64 字符。必须与父目录名一致。 |
-| `description` | Yes | 描述 Skill 的功能和适用场景。最大 1024 字符。 |
-| `license` | No | 许可证名称 |
-| `compatibility` | No | 环境要求（如需要网络访问、需要特定 CLI 工具）。最大 500 字符。 |
-| `metadata` | No | 任意键值对（author、version、entrypoint 等） |
-| `allowed-tools` | No | 空格分隔的预授权工具列表 |
+| 字段              | 必填  | 说明                                   |
+| --------------- | --- | ------------------------------------ |
+| `name`          | Yes | 小写字母、数字、连字符组成，1-64 字符。必须与父目录名一致。     |
+| `description`   | Yes | 描述 Skill 的功能和适用场景。最大 1024 字符。        |
+| `license`       | No  | 许可证名称                                |
+| `compatibility` | No  | 环境要求（如需要网络访问、需要特定 CLI 工具）。最大 500 字符。 |
+| `metadata`      | No  | 任意键值对（author、version、entrypoint 等）   |
+| `allowed-tools` | No  | 空格分隔的预授权工具列表                         |
 
 ## Markdown Body
 
@@ -129,19 +127,19 @@ Skills 最关键的设计决策是 **Progressive Disclosure（渐进式披露）
 
 ## 三级加载机制
 
-| 层级 | 加载内容 | 加载时机 | 处理者 |
-|---|---|---|---|
-| Level 1: Metadata | name + description + 文件路径 | Agent 启动时，加载可发现的 Skills 元数据 | SkillsMiddleware |
-| Level 2: Instructions | SKILL.md 正文 | Agent 判断相关后调用 `read_file` | LLM 决策，通过文件系统工具读取 |
-| Level 3: Resources | scripts/、references/、assets/ 下的文件 | 指令中引用到某个文件时 | LLM 自行决策读取 |
+| 层级                    | 加载内容                              | 加载时机                        | 处理者               |
+| --------------------- | --------------------------------- | --------------------------- | ----------------- |
+| Level 1: Metadata     | name + description + 文件路径         | Agent 启动时，加载可发现的 Skills 元数据 | SkillsMiddleware  |
+| Level 2: Instructions | SKILL.md 正文                       | Agent 判断相关后调用 `read_file`   | LLM 决策，通过文件系统工具读取 |
+| Level 3: Resources    | scripts/、references/、assets/ 下的文件 | 指令中引用到某个文件时                 | LLM 自行决策读取        |
 
 工作流程：
 
-- **启动阶段**：`SkillsMiddleware` 扫描配置目录下的 Skill 子目录，从各个 `SKILL.md` 的 frontmatter 提取 name 和 description。系统提示词包含这些元数据和文件路径，正文暂不进入上下文。
+* **启动阶段**：`SkillsMiddleware` 扫描配置目录下的 Skill 子目录，从各个 `SKILL.md` 的 frontmatter 提取 name 和 description。系统提示词包含这些元数据和文件路径，正文暂不进入上下文。
 
-- **读取阶段**：用户发送请求后，Agent 根据 description 判断是否需要某个 Skill，再调用文件系统工具 `read_file` 读取对应的 `SKILL.md`。正文通过工具返回进入上下文；`SkillsMiddleware` 提供可用 Skills 列表和读取指引，具体选择与工具调用由模型完成。
+* **读取阶段**：用户发送请求后，Agent 根据 description 判断是否需要某个 Skill，再调用文件系统工具 `read_file` 读取对应的 `SKILL.md`。正文通过工具返回进入上下文；`SkillsMiddleware` 提供可用 Skills 列表和读取指引，具体选择与工具调用由模型完成。
 
-- **执行阶段**：Agent 按照正文中的指令工作。如果指令中引用了 `references/` 或 `assets/` 下的文件，Agent 自行决定是否读取——这一步由 LLM 控制，不再由中间件干预。
+* **执行阶段**：Agent 按照正文中的指令工作。如果指令中引用了 `references/` 或 `assets/` 下的文件，Agent 自行决定是否读取——这一步由 LLM 控制，不再由中间件干预。
 
 ## 匹配流程示例
 
@@ -196,11 +194,15 @@ result = agent.invoke(
 
 关键点：
 
-- `skills` 参数接受一个**路径列表**，每个路径指向包含 Skill 子目录的父目录
-- 例如 `skills=["/skills/"]` 对应 `/skills/myskill/SKILL.md`，文件需包含 `name`、`description` frontmatter。`skills=["/skills/myskill.md"]` 不符合目录扫描约定；参数也不会替你创建目录或文件
-- 路径使用正斜杠（`/`），相对于 Backend 的根目录；上例中 `/skills/` 对应本地的 `./my-project/skills/`
-- 本地磁盘后端建议显式传入 `virtual_mode=True`，与第 3 章的路径沙箱说明保持一致
-- 当多个路径中存在同名 Skill 时，**后面的覆盖前面的**（last wins）
+* `skills` 参数接受一个**路径列表**，每个路径指向包含 Skill 子目录的父目录
+
+* 例如 `skills=["/skills/"]` 对应 `/skills/myskill/SKILL.md`，文件需包含 `name`、`description` frontmatter。`skills=["/skills/myskill.md"]` 不符合目录扫描约定；参数也不会替你创建目录或文件
+
+* 路径使用正斜杠（`/`），相对于 Backend 的根目录；上例中 `/skills/` 对应本地的 `./my-project/skills/`
+
+* 本地磁盘后端建议显式传入 `virtual_mode=True`，与第 3 章的路径沙箱说明保持一致
+
+* 当多个路径中存在同名 Skill 时，**后面的覆盖前面的**（last wins）
 
 ## StateBackend：通过 state 注入 Skills
 
@@ -243,10 +245,13 @@ result = agent.invoke(
 
 关键点：
 
-- StateBackend 没有磁盘，所有文件存储在 LangGraph agent state 中
-- 虚拟路径必须以 `/` 开头（绝对路径格式）
-- 必须使用 `create_file_data()` 格式化内容——直接传入原始字符串会报错
-- Skill 文件通过 `invoke` 的 `files` 参数注入，每次调用都需要传入
+* StateBackend 没有磁盘，所有文件存储在 LangGraph agent state 中
+
+* 虚拟路径必须以 `/` 开头（绝对路径格式）
+
+* 必须使用 `create_file_data()` 格式化内容——直接传入原始字符串会报错
+
+* Skill 文件通过 `invoke` 的 `files` 参数注入，每次调用都需要传入
 
 ## StoreBackend：跨线程持久化
 
@@ -287,10 +292,13 @@ result = agent.invoke(
 
 关键点：
 
-- StoreBackend 使用 LangGraph Store 作为底层存储，数据跨线程持久化
-- 文件通过 `store.put()` 写入，而非每次 `invoke` 时传入
-- `namespace` 参数是一个函数，接收 runtime config 并返回命名空间元组
-- 适合生产环境中多用户、多线程共享 Skills 的场景
+* StoreBackend 使用 LangGraph Store 作为底层存储，数据跨线程持久化
+
+* 文件通过 `store.put()` 写入，而非每次 `invoke` 时传入
+
+* `namespace` 参数是一个函数，接收 runtime config 并返回命名空间元组
+
+* 适合生产环境中多用户、多线程共享 Skills 的场景
 
 ## 多源 Skills 与优先级
 
@@ -308,17 +316,19 @@ agent = create_deep_agent(
 
 这个设计支持分层覆盖：
 
-- 团队级 Skills 放在 `/skills/shared/`，提供通用能力
-- 项目级 Skills 放在 `/skills/project/`，针对当前项目定制
-- 如果两个目录中都有 `code-review` Skill，`/skills/project/` 中的版本生效
+* 团队级 Skills 放在 `/skills/shared/`，提供通用能力
+
+* 项目级 Skills 放在 `/skills/project/`，针对当前项目定制
+
+* 如果两个目录中都有 `code-review` Skill，`/skills/project/` 中的版本生效
 
 典型的分层策略：
 
-| 层级 | 路径 | 内容 |
-|---|---|---|
-| 组织级 | `/skills/org/` | 公司规范、安全审查 |
-| 团队级 | `/skills/team/` | 团队工作流、Code Review 标准 |
-| 项目级 | `/skills/project/` | 项目特定的部署流程、测试策略 |
+| 层级  | 路径                 | 内容                   |
+| --- | ------------------ | -------------------- |
+| 组织级 | `/skills/org/`     | 公司规范、安全审查            |
+| 团队级 | `/skills/team/`    | 团队工作流、Code Review 标准 |
+| 项目级 | `/skills/project/` | 项目特定的部署流程、测试策略       |
 
 ## 运行时动态加载
 
@@ -342,10 +352,13 @@ def create_agent_for_user(user_role: str):
 
 动态加载的常见模式：
 
-- **基于用户角色**：工程师看到代码相关 Skills，数据团队看到分析 Skills
-- **基于租户配置**：SaaS 场景中不同客户启用不同的 Skill 包
-- **基于请求上下文**：根据用户输入的意图预先筛选相关 Skills
-- **基于环境变量**：开发环境加载调试 Skills，生产环境加载运维 Skills
+* **基于用户角色**：工程师看到代码相关 Skills，数据团队看到分析 Skills
+
+* **基于租户配置**：SaaS 场景中不同客户启用不同的 Skill 包
+
+* **基于请求上下文**：根据用户输入的意图预先筛选相关 Skills
+
+* **基于环境变量**：开发环境加载调试 Skills，生产环境加载运维 Skills
 
 这种模式的好处是：Agent 只加载与当前任务相关的 Skills，既节省 token 又减少误匹配。
 
@@ -354,9 +367,11 @@ def create_agent_for_user(user_role: str):
 **图示**：子 Agent 的 Skills 继承规则
 Deep Agents 支持多 Agent 协作，Skills 在主 Agent 与子 Agent 之间的继承规则如下：
 
-- **通用子 Agent（General-Purpose Subagent）**：自动继承主 Agent 的所有 Skills，无需额外配置。
-- **自定义子 Agent**：不继承主 Agent 的 Skills，必须在定义时通过 `skills` 字段显式指定。
-- **Skill 状态完全隔离**：每个 Agent 拥有独立的 Skill 状态空间，一个 Agent 对 Skill 文件的修改不会影响其他 Agent。
+* **通用子 Agent（General-Purpose Subagent）**：自动继承主 Agent 的所有 Skills，无需额外配置。
+
+* **自定义子 Agent**：不继承主 Agent 的 Skills，必须在定义时通过 `skills` 字段显式指定。
+
+* **Skill 状态完全隔离**：每个 Agent 拥有独立的 Skill 状态空间，一个 Agent 对 Skill 文件的修改不会影响其他 Agent。
 
 **示意片段**：`web_search` 代表应用自行实现并注册的搜索工具，`/skills/...` 代表项目中的实际 Skill 目录；代码重点是主 Agent 与自定义子 Agent 的 Skills 继承边界。
 
@@ -490,9 +505,11 @@ agent = create_deep_agent(
 
 注意事项：
 
-- `interrupt` 模式依赖 checkpointer 保存暂停时的状态，因此必须配置 `MemorySaver` 或其他持久化 checkpointer。
-- 此功能需要 `deepagents>=0.6.8`。
-- 在 LangGraph Studio 中，interrupt 会自动渲染为审批 UI；API 调用时需要客户端轮询状态并提交审批结果。
+* `interrupt` 模式依赖 checkpointer 保存暂停时的状态，因此必须配置 `MemorySaver` 或其他持久化 checkpointer。
+
+* 此功能需要 `deepagents>=0.6.8`。
+
+* 在 LangGraph Studio 中，interrupt 会自动渲染为审批 UI；API 调用时需要客户端轮询状态并提交审批结果。
 
 ## 共享 + 个人 Skills 分层
 
@@ -546,9 +563,11 @@ agent = create_deep_agent(
 
 这个配置实现了：
 
-- `/skills/shared/` 路径映射到组织级 Store，写入被 deny，只有管理员能更新。
-- `/skills/personal/` 路径映射到用户级 Store，无写入限制，Agent 可以自由创建和优化个人 Skill。
-- 两个路径都在 `skills` 列表中，启动时会发现两处的 Skills 并注入元数据，正文仍由 Agent 按需读取。
+* `/skills/shared/` 路径映射到组织级 Store，写入被 deny，只有管理员能更新。
+
+* `/skills/personal/` 路径映射到用户级 Store，无写入限制，Agent 可以自由创建和优化个人 Skill。
+
+* 两个路径都在 `skills` 列表中，启动时会发现两处的 Skills 并注入元数据，正文仍由 Agent 按需读取。
 
 **同名覆盖规则**：当共享库和个人空间存在同名 Skill 时，采用 last-wins 策略——`skills` 列表中靠后的路径优先级更高。上例中 `/skills/personal/` 排在后面，因此个人版本会覆盖共享版本。这允许用户基于共享 Skill 做个性化调整，而不影响其他用户。
 
@@ -592,8 +611,9 @@ Search arXiv for papers matching the user's query.
 
 **执行机制**：沙箱后端（如 DaytonaSandbox）在隔离容器中运行脚本，Agent 获取标准输出作为结果。如果 Skill 文件存储在沙箱之外（比如使用 StateBackend），需要通过自定义中间件在 Agent 运行前后同步文件：
 
-- `before_agent`：将 Skill 脚本上传到沙箱环境
-- `after_agent`：将沙箱中的输出文件下载回来
+* `before_agent`：将 Skill 脚本上传到沙箱环境
+
+* `after_agent`：将沙箱中的输出文件下载回来
 
 这种模式适合需要运行数据处理、API 调用、文件转换等任务的场景，同时保证了执行的安全隔离。
 
@@ -682,19 +702,21 @@ agent = create_deep_agent(
 
 Skills、Memory（`AGENTS.md`）和 Tools 是 Deep Agents 中三种不同的能力注入方式。它们服务于不同的目的：
 
-|  | Skills | Memory（AGENTS.md） | Tools |
-|---|---|---|---|
-| **用途** | 按需加载的领域能力（渐进式披露） | 启动时加载的持久上下文 | Agent 可调用的编程操作 |
-| **加载时机** | Agent 判断相关时才读取 | Agent 启动时加载 | 每轮都可用 |
-| **格式** | 命名目录中的 `SKILL.md` | `AGENTS.md` 文件 | 绑定到 Agent 的函数 |
-| **优先级** | 后来者覆盖（last wins） | 用户级 + 项目级合并 | 创建时定义 |
-| **适用场景** | 任务专属、可能很大的指令集 | 始终相关的全局规范和偏好 | Agent 需要执行操作，或没有文件系统时 |
+| <br />   | Skills            | Memory（AGENTS.md） | Tools                 |
+| -------- | ----------------- | ----------------- | --------------------- |
+| **用途**   | 按需加载的领域能力（渐进式披露）  | 启动时加载的持久上下文       | Agent 可调用的编程操作        |
+| **加载时机** | Agent 判断相关时才读取    | Agent 启动时加载       | 每轮都可用                 |
+| **格式**   | 命名目录中的 `SKILL.md` | `AGENTS.md` 文件    | 绑定到 Agent 的函数         |
+| **优先级**  | 后来者覆盖（last wins）  | 用户级 + 项目级合并       | 创建时定义                 |
+| **适用场景** | 任务专属、可能很大的指令集     | 始终相关的全局规范和偏好      | Agent 需要执行操作，或没有文件系统时 |
 
 **实用决策规则**：
 
-- **"所有对话都需要的"** → Memory（如编码规范、语言偏好、项目架构说明）
-- **"特定任务才需要的专业指令"** → Skills（如 LangGraph 文档查询流程、代码审查清单）
-- **"需要执行的原子操作"** → Tools（如搜索、读写文件、发送 HTTP 请求）
+* **"所有对话都需要的"** → Memory（如编码规范、语言偏好、项目架构说明）
+
+* **"特定任务才需要的专业指令"** → Skills（如 LangGraph 文档查询流程、代码审查清单）
+
+* **"需要执行的原子操作"** → Tools（如搜索、读写文件、发送 HTTP 请求）
 
 值得注意的是，Skills 和 Memory 处于一个**连续光谱**上。Agent 可以在工作过程中更新自己的 Skills（就像更新记忆一样），因此 Skills 也可以充当**渐进式披露的记忆**——只在需要时才加载的领域知识库。
 
@@ -737,36 +759,21 @@ skills/
 
 Agent 擅长执行清晰的步骤化指令。Skill 内容应当包含：
 
-- **步骤化流程**：明确的 1-2-3 步骤，而非段落式描述
-- **决策标准**：遇到分支时如何选择（if X then A, else B）
-- **输入/输出示例**：展示期望的输入格式和输出格式
-- **边界情况处理**：常见异常如何应对
+* **步骤化流程**：明确的 1-2-3 步骤，而非段落式描述
+
+* **决策标准**：遇到分支时如何选择（if X then A, else B）
+
+* **输入/输出示例**：展示期望的输入格式和输出格式
+
+* **边界情况处理**：常见异常如何应对
 
 ## 4. 管控 Skill 数量
 
 少量定义清晰的 Skills 优于大量定义模糊的 Skills。当 Skill 数量过多时：
 
-- Agent 需要在更多 description 中做选择，容易误匹配
-- 重叠的 Skill 会让 Agent 困惑该用哪个
+* Agent 需要在更多 description 中做选择，容易误匹配
+
+* 重叠的 Skill 会让 Agent 困惑该用哪个
 
 建议：定期审查 Skills 列表，合并重叠的、删除过时的、拆分过大的。
 
-# 小结
-
-本章我们深入学习了 Deep Agents 的 Skills 机制，核心要点：
-
-1. **Skills 结构**：一个目录 + `SKILL.md` + 可选的 scripts/references/assets，遵循开放的 Agent Skills 规范，可跨框架复用
-2. **Progressive Disclosure 三级加载**：元数据（启动时）→ 指令正文（Agent 按需调用 `read_file`）→ 辅助资源（按需）
-3. **三种存储后端**：StateBackend（通过 files 参数注入）、StoreBackend（持久化存储）、FilesystemBackend（直接读磁盘）
-4. **子 Agent 继承规则**：General-purpose 子 Agent 自动继承主 Agent 的 Skills，自定义子 Agent 需显式配置，状态完全隔离
-5. **权限控制**：deny 模式完全禁止、interrupt 模式人工审批，适用于生产环境的安全部署
-6. **代码执行**：沙箱脚本在隔离容器中运行外部脚本，解释器技能让 Agent 直接 import 经过测试的代码模块
-7. **Skills vs Memory vs Tools**：三者各司其职——Skills 是按需加载的领域知识，Memory 是始终生效的全局上下文，Tools 是可执行的原子操作
-
-下一章，我们将学习长期记忆——让 Agent 拥有跨对话、跨会话的持久化记忆。
-
-# 参考资料
-
-- 原文：第 7 章：Skills — 可复用的 Agent 能力包（`https://datawhalechina.github.io/deepagents-in-action/chapters/ch07-skills/`）（发布 2026-06-11）
-- 视频：Lec 09: Skills（上）— 从概念到上手（B站）（`https://www.bilibili.com/video/BV1XsEi6qEA6/`） ｜ 小红书（`http://xhslink.com/o/9kCnyTUYTr4`）
-- 视频：Lec 10: Skills（下）— 高级用法（B站）（`https://www.bilibili.com/video/BV1gDjV6eEXA/`） ｜ 小红书（`http://xhslink.com/o/4rUB8JZwK2i`）
