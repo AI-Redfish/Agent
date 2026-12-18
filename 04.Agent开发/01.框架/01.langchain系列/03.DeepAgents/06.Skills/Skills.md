@@ -1,176 +1,12 @@
 <br />
 
-# Skills 是什么？
-
-一个 Skill 就是一个目录，核心是一个 `SKILL.md` 文件，加上可选的脚本、参考文档和模板资源。Skills 遵循开放的 Agent Skills 规范（`https://agentskills.io/specification`）（Agent Skills Specification），这不是 Deep Agents 的私有概念，而是一个已被广泛采纳的行业标准。
-
-截至 2026 年，**30+ 个主流 AI 开发工具**已采用 Agent Skills 规范：
-
-| 类别       | 代表产品                                               |
-| -------- | -------------------------------------------------- |
-| 编程 Agent | Claude Code、OpenAI Codex、Gemini CLI、Cursor、VS Code |
-| Agent 框架 | Deep Agents、Goose、Roo Code、Amp、Letta               |
-| 企业平台     | GitHub、Databricks、Snowflake、Spring AI              |
-| 专业工具     | JetBrains Junie、Mistral Vibe、Laravel Boost、Qodo    |
-
-这意味着：编写一个 Skill，可以在所有兼容产品中使用。团队积累的领域知识不再锁定在某个工具里。
-
-类比：Skills 之于 AI Agent，就像 npm 包之于 Node.js——一个标准化的能力分发和复用机制。
-
-**图示**：Agent Skills 生态：30+ 个主流 AI 开发工具已采用这一开放标准
-
-## 规范定义的目录结构
-
-```
-skills/
-└── langgraph-docs/
-    ├── SKILL.md              # Required: metadata + instructions
-    ├── scripts/              # Optional: executable scripts
-    │   └── fetch_docs.py
-    ├── references/           # Optional: detailed docs
-    │   ├── api-patterns.md
-    │   └── style-guide.md
-    └── assets/               # Optional: templates, data files
-        ├── report-template.md
-        └── schema.json
-```
-
-| 目录            | 用途                      | 加载时机                       |
-| ------------- | ----------------------- | -------------------------- |
-| `SKILL.md`    | 元数据 + 核心指令              | 元数据启动时进入提示词；正文由 Agent 按需读取 |
-| `scripts/`    | 可执行脚本（Python、Bash、JS 等） | Agent 按指令需要时执行             |
-| `references/` | 详细参考文档（API 模式、风格指南等）    | Agent 需要深入信息时按需读取          |
-| `assets/`     | 模板、数据文件、schema 等静态资源    | Agent 需要时按需读取              |
-
-# SKILL.md 的结构
-
-每个 Skill 的核心是 `SKILL.md` 文件，由两部分组成：**YAML frontmatter**（元数据）和 **Markdown body**（指令正文）。
-
-## YAML Frontmatter
-
-Frontmatter 定义了 Skill 的身份和约束条件。规范定义的字段如下：
-
-| 字段              | 必填  | 说明                                   |
-| --------------- | --- | ------------------------------------ |
-| `name`          | Yes | 小写字母、数字、连字符组成，1-64 字符。必须与父目录名一致。     |
-| `description`   | Yes | 描述 Skill 的功能和适用场景。最大 1024 字符。        |
-| `license`       | No  | 许可证名称                                |
-| `compatibility` | No  | 环境要求（如需要网络访问、需要特定 CLI 工具）。最大 500 字符。 |
-| `metadata`      | No  | 任意键值对（author、version、entrypoint 等）   |
-| `allowed-tools` | No  | 空格分隔的预授权工具列表                         |
-
-## Markdown Body
-
-Frontmatter 之后是 Markdown 格式的详细指令。这是 Agent 被激活该 Skill 后实际执行的"剧本"。
-
-以下是一个完整的 `SKILL.md` 示例：
-
-```markdown
----
-name: langgraph-docs
-description: Use this skill for requests related to LangGraph in order to fetch relevant documentation to provide accurate, up-to-date guidance.
----
-
-# langgraph-docs
-
-## Overview
-This skill explains how to access LangGraph documentation to help answer questions and guide implementation.
-
-## Instructions
-
-### 1. Fetch the documentation index
-Use the fetch_url tool to read the following URL:
-https://docs.langchain.com/llms.txt
-
-### 2. Select relevant documentation
-Based on the question, identify 2-4 most relevant documentation URLs from the index. Prioritize:
-- Specific how-to guides for implementation questions
-- Core concept pages for understanding questions
-- Tutorials for end-to-end examples
-- Reference docs for API details
-
-### 3. Fetch and synthesize
-Use the fetch_url tool to read the selected documentation URLs, then answer the user's question.
-```
-
-## description 是最重要的字段
-
-Agent 选择 Skill 的唯一依据就是 `description` 字段——它不会提前读取正文内容。因此，description 的质量直接决定了 Skill 是否能被正确匹配。
-
-**好的 description**——具体、明确触发条件：
-
-```yaml
-description: Use this skill for requests related to LangGraph in order to fetch relevant documentation to provide accurate, up-to-date guidance.
-```
-
-```yaml
-description: 当用户要求审查代码质量、安全性或性能时使用此技能。执行结构化代码审查并输出报告。
-```
-
-**差的 description**——模糊、缺乏触发信号：
-
-```yaml
-description: A helpful skill for developers.
-```
-
-```yaml
-description: 处理各种任务。
-```
-
-差的 description 会导致两种问题：该用时匹配不到（漏召回），不该用时被错误触发（误召回）。
-
-# Progressive Disclosure：渐进式加载
-
-Skills 最关键的设计决策是 **Progressive Disclosure（渐进式披露）**——不是一次性把所有内容塞给 Agent，而是分三个层级逐步加载：
-
-**图示**：Skill 的三层加载结构：元数据 → 核心指令 → 辅助资源，越往下越详细、加载越晚
-
-## 三级加载机制
-
-| 层级                    | 加载内容                              | 加载时机                        | 处理者               |
-| --------------------- | --------------------------------- | --------------------------- | ----------------- |
-| Level 1: Metadata     | name + description + 文件路径         | Agent 启动时，加载可发现的 Skills 元数据 | SkillsMiddleware  |
-| Level 2: Instructions | SKILL.md 正文                       | Agent 判断相关后调用 `read_file`   | LLM 决策，通过文件系统工具读取 |
-| Level 3: Resources    | scripts/、references/、assets/ 下的文件 | 指令中引用到某个文件时                 | LLM 自行决策读取        |
-
-工作流程：
-
-* **启动阶段**：`SkillsMiddleware` 扫描配置目录下的 Skill 子目录，从各个 `SKILL.md` 的 frontmatter 提取 name 和 description。系统提示词包含这些元数据和文件路径，正文暂不进入上下文。
-
-* **读取阶段**：用户发送请求后，Agent 根据 description 判断是否需要某个 Skill，再调用文件系统工具 `read_file` 读取对应的 `SKILL.md`。正文通过工具返回进入上下文；`SkillsMiddleware` 提供可用 Skills 列表和读取指引，具体选择与工具调用由模型完成。
-
-* **执行阶段**：Agent 按照正文中的指令工作。如果指令中引用了 `references/` 或 `assets/` 下的文件，Agent 自行决定是否读取——这一步由 LLM 控制，不再由中间件干预。
-
-## 匹配流程示例
-
-**图示**：Progressive Disclosure：启动阶段注入元数据，Agent 判断相关后读取 SKILL.md 正文
-图中的“只读 frontmatter”指启动时仅将元数据放进模型上下文；扫描阶段仍会读取文件以解析元数据。
-
-```
-用户："帮我查一下 LangGraph 的 interrupt 机制"
-
-Agent 思考：
-  - 扫描 Skills 列表...
-  - langgraph-docs: "Use this skill for requests related to LangGraph..." ← 匹配！
-  - 调用 read_file 读取 /skills/langgraph-docs/SKILL.md
-  - 按照指令执行：fetch_url → 选择文档 → 阅读 → 回答
-```
-
-## 为什么这样设计
-
-三个好处：
-
-1. **节省 token**：20 个 Skills 启动时只加载 20 条 description（几百 token），而不是 20 份完整指令（可能数万 token）
-2. **精准匹配**：只有当前任务真正需要的 Skill 才会被加载，避免无关指令干扰 LLM 的判断
-3. **无限扩展**：Skill 数量从 5 个增长到 50 个，启动开销只是线性增加几十条 description，不会触及上下文窗口瓶颈
-
 # 使用方式
 
 Skills 的加载方式取决于你使用的 Backend。Deep Agents 提供三种 Backend，各自对应不同的文件存储策略。下面逐一演示。
 
 **图示**：Skills 的三种存储后端
 
-## 基本用法（FilesystemBackend）
+## FilesystemBackend
 
 FilesystemBackend 直接从本地磁盘读取 Skills 文件，适合本地开发和 CLI 场景：
 
@@ -194,17 +30,15 @@ result = agent.invoke(
 
 关键点：
 
-* `skills` 参数接受一个**路径列表**，每个路径指向包含 Skill 子目录的父目录
-
-* 例如 `skills=["/skills/"]` 对应 `/skills/myskill/SKILL.md`，文件需包含 `name`、`description` frontmatter。`skills=["/skills/myskill.md"]` 不符合目录扫描约定；参数也不会替你创建目录或文件
+* `skills` 参数接受一个**路径列表**，每一个元素都是**包含 Skill 子目录的父目录路径**。
 
 * 路径使用正斜杠（`/`），相对于 Backend 的根目录；上例中 `/skills/` 对应本地的 `./my-project/skills/`
 
-* 本地磁盘后端建议显式传入 `virtual_mode=True`，与第 3 章的路径沙箱说明保持一致
-
 * 当多个路径中存在同名 Skill 时，**后面的覆盖前面的**（last wins）
 
-## StateBackend：通过 state 注入 Skills
+## StateBackend
+
+通过 state 注入 Skills
 
 StateBackend 将文件存储在 LangGraph 的 agent state 中。适合无磁盘环境（如 serverless 部署）或需要动态注入 Skill 内容的场景：
 
@@ -253,7 +87,9 @@ result = agent.invoke(
 
 * Skill 文件通过 `invoke` 的 `files` 参数注入，每次调用都需要传入
 
-## StoreBackend：跨线程持久化
+## StoreBackend
+
+跨线程持久化。
 
 StoreBackend 使用 LangGraph Store 进行持久化存储。与 StateBackend 的关键区别在于：文件只需写入一次，所有线程都能访问。
 
@@ -776,4 +612,3 @@ Agent 擅长执行清晰的步骤化指令。Skill 内容应当包含：
 * 重叠的 Skill 会让 Agent 困惑该用哪个
 
 建议：定期审查 Skills 列表，合并重叠的、删除过时的、拆分过大的。
-
