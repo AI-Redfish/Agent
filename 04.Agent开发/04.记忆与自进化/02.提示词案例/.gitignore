@@ -2,7 +2,6 @@
 .agents/out/
 .agents/runtime/
 .agents/memory/
-.agents/memeory/
 
 # ===== Skill 本体不进 git，仅来源登记进 git =====
 .agents/skills/*

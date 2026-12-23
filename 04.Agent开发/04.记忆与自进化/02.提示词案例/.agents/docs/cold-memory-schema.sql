@@ -1,4 +1,4 @@
--- 冷记忆建库脚本 → .agents/history/memory.db
+-- 冷记忆建库脚本 → .agents/memory/history/memory.db
 -- 宿主在首次运行时执行一次。node:sqlite（Node >= 24 内置），零外部依赖。
 --
 -- ⚠️ FTS5 外部内容模式（content=）不会自动同步。必须建下面的触发器，
